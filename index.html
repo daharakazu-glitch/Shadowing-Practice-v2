@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 6 Shadowing Trainer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Font Settings -->
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+        }
+        /* Blur utility for text toggling */
+        .blur-text {
+            filter: blur(12px);
+            user-select: none;
+            opacity: 0.5;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 pb-10">
+
+    <!-- Header -->
+    <header class="bg-indigo-700 text-white p-4 shadow-md sticky top-0 z-20">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <h1 class="text-3xl font-bold tracking-wide flex items-center gap-3">
+                Unit 6 Shadowing
+            </h1>
+            <button id="settingsBtn" class="p-3 hover:bg-indigo-600 rounded-full transition-colors" title="Settings">
+                <i data-lucide="settings" class="w-8 h-8"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-6 space-y-8">
+
+        <!-- Top Control Area -->
+        <div class="sticky top-20 z-10 bg-slate-50/95 backdrop-blur-sm py-4 border-b border-slate-200">
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4 w-full">
+                
+                <!-- START/RESUME Button -->
+                <button id="startBtn" class="flex-1 w-full md:w-auto flex items-center justify-center gap-3 px-8 py-5 rounded-2xl font-bold shadow-lg transition-all transform active:scale-95 text-2xl border-4 bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-800">
+                    <div class="flex items-center">
+                        <i id="playIcon" data-lucide="play" class="w-8 h-8 fill-current"></i>
+                        <span class="mx-1">+</span>
+                        <i data-lucide="mic" class="w-8 h-8"></i>
+                    </div>
+                    <span id="startLabel">START</span>
+                </button>
+
+                <!-- STOP Button -->
+                <button id="stopBtn" disabled class="w-full md:w-auto flex items-center justify-center gap-3 px-8 py-5 rounded-2xl font-bold shadow-lg transition-all transform active:scale-95 text-2xl border-4 bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed">
+                    <i data-lucide="square" class="w-8 h-8 fill-current"></i>
+                    STOP
+                </button>
+
+                 <!-- RESET Button -->
+                 <button id="resetBtn" class="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-5 rounded-2xl font-bold shadow-lg transition-all transform active:scale-95 text-xl border-4 bg-slate-200 hover:bg-slate-300 text-slate-600 border-slate-300" title="Reset to beginning">
+                    <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+                    RESET
+                </button>
+            </div>
+            
+            <div id="statusText" class="text-center mt-3 text-xl font-medium text-slate-600 h-8">
+                Ready to Start
+            </div>
+        </div>
+
+        <!-- Settings Panel (Hidden by default) -->
+        <div id="settingsPanel" class="hidden bg-white p-6 rounded-xl shadow-xl border-2 border-slate-300 fade-in">
+            <h2 class="font-bold text-2xl mb-6 text-slate-800 border-b-2 border-slate-100 pb-2">Settings</h2>
+            <div class="grid gap-8 md:grid-cols-2">
+                <div>
+                    <label class="block text-xl font-bold text-slate-700 mb-2">Speed: x<span id="rateValue">1.0</span></label>
+                    <input type="range" id="rateInput" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full h-4 bg-indigo-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                    <div class="flex justify-between text-lg text-slate-500 mt-2 font-serif">
+                        <span>0.5 (Slow)</span>
+                        <span>1.0 (Normal)</span>
+                        <span>2.0 (Fast)</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xl font-bold text-slate-700 mb-2">Voice Type</label>
+                    <select id="voiceSelect" class="w-full p-3 text-lg border-2 border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <!-- Options will be populated by JS -->
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Text Display -->
+        <div class="bg-white rounded-xl shadow-md border-2 border-slate-200 overflow-hidden relative">
+            
+            <!-- Text Visibility Toggle -->
+            <div class="absolute top-4 right-4 z-10">
+                <button id="toggleTextBtn" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full text-sm font-bold transition-colors border border-slate-300">
+                    <i id="eyeIcon" data-lucide="eye-off" class="w-5 h-5"></i>
+                    <span id="toggleTextLabel">Hide Text</span>
+                </button>
+            </div>
+
+            <div class="p-8 md:p-10 pt-16">
+                <!-- Text Container -->
+                <div id="textContent" class="leading-loose text-3xl text-justify text-slate-800 font-medium transition-all duration-300">
+                    <!-- Text will be injected by JS -->
+                </div>
+                
+                <!-- Hidden Overlay -->
+                <div id="textHiddenOverlay" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none" style="top: 60px;">
+                    <p class="text-2xl font-bold text-slate-500 bg-white/80 p-4 rounded-xl border border-slate-200 shadow-sm">
+                        Text Hidden - Focus on Listening
+                    </p>
+                </div>
+            </div>
+            
+            <div class="bg-slate-100 p-4 border-t-2 border-slate-200 text-right text-xl text-slate-500 font-bold">
+                Word Count: <span id="wordCount">253</span>
+            </div>
+        </div>
+
+        <!-- Results Area (Hidden initially) -->
+        <div id="resultsArea" class="hidden bg-white rounded-xl shadow-lg border-2 border-indigo-100 p-8 fade-in space-y-8">
+            <!-- Score Section -->
+            <div class="flex flex-col items-center text-center space-y-4">
+                <div class="flex items-center gap-3 text-2xl font-bold text-slate-700">
+                    <i data-lucide="award" class="w-8 h-8 text-amber-500"></i>
+                    <span>Shadowing Rate</span>
+                </div>
+                
+                <div class="text-7xl font-bold text-indigo-700">
+                    <span id="scoreValue">0</span><span class="text-4xl text-slate-400 ml-2">%</span>
+                </div>
+                
+                <div class="text-xl text-slate-500 bg-slate-100 py-3 px-6 rounded-full font-medium">
+                    ( 253 - <span id="missedValue">0</span> missed ) ÷ 253 × 100
+                </div>
+            </div>
+
+            <!-- Audio Playback Section -->
+            <div id="audioSection" class="hidden border-t-2 border-slate-100 pt-6">
+                <div class="flex items-center gap-2 mb-4 text-xl font-bold text-slate-700">
+                    <i data-lucide="volume-2" class="w-6 h-6 text-indigo-600"></i>
+                    <span>Listen to your recording</span>
+                </div>
+                <audio id="audioPlayer" controls class="w-full h-12 rounded-lg"></audio>
+            </div>
+
+            <!-- Transcript Section -->
+            <div id="transcriptSection" class="hidden w-full text-left border-t-2 border-slate-100 pt-6">
+                <p class="text-lg text-slate-500 mb-2 font-bold">Your Recording (Transcript):</p>
+                <p id="transcriptText" class="text-xl text-slate-600 italic bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <!-- Transcript here -->
+                </p>
+            </div>
+        </div>
+
+        <!-- Browser Warning -->
+        <div id="browserWarning" class="hidden bg-amber-50 text-amber-900 p-6 rounded-xl border-2 border-amber-200 flex items-start gap-4 text-lg">
+            <i data-lucide="alert-circle" class="w-8 h-8 shrink-0 text-amber-600"></i>
+            <p>
+                <strong>Browser Compatibility Warning:</strong><br/>
+                Speech recognition may not be supported in this browser. Please use Google Chrome or Microsoft Edge on PC/Android for the best experience.
+            </p>
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATA ---
+        const RAW_TEXT = `OK. Hello, everyone. So today I'm going to talk about Tabei Junko. She was a mountaineer and she was the first woman ever to climb Mount Everest.
+
+Tabei Junko was born in Fukushima, Japan in 1939. When she was a child, she was quite sick and she wasn't very strong. Despite that, she started climbing mountains when she was only 10 years old. She moved to Tokyo to go to university, and when she was there, she wanted to keep climbing. She tried to join a climbing club, but some clubs wouldn't let her in because she was a woman. Later she decided to start her own climbing club just for women. It was the first women's climbing club in Japan. She was the leader of this club and they climbed lots of high mountains in Japan and also all over the world.
+
+In 1975, she joined a group of climbers going up Mount Everest. It was really difficult, because they couldn't find many sponsors to help them, so they had to make their own equipment. As they were climbing the mountain, she got buried in an avalanche, but she managed to survive and reach the top of the mountain.
+
+After that, she continued climbing. She climbed the highest peaks in all the continents on earth, and when she got older, she started an environmental organization to clean up mountains around the world. I chose her because I think she's a great woman and an inspiration to climbers everywhere.
+
+Thank you for listening.`;
+
+        const TOTAL_WORDS = 253;
+
+        // --- STATE ---
+        let voices = [];
+        let selectedVoice = null;
+        let rate = 1.0;
+        let isShadowing = false;
+        let isTextHidden = false;
+        
+        // Resume State
+        let lastCharIndex = 0;
+        let isPaused = false;
+        
+        // Objects
+        const synth = window.speechSynthesis;
+        let recognition = null;
+        let mediaRecorder = null;
+        let audioChunks = []; // Accumulates chunks across resumes
+        let currentTranscript = ''; // Accumulates text across resumes
+
+        // DOM Elements
+        const startBtn = document.getElementById('startBtn');
+        const startLabel = document.getElementById('startLabel');
+        const stopBtn = document.getElementById('stopBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const statusText = document.getElementById('statusText');
+        const textContent = document.getElementById('textContent');
+        const toggleTextBtn = document.getElementById('toggleTextBtn');
+        const toggleTextLabel = document.getElementById('toggleTextLabel');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const textHiddenOverlay = document.getElementById('textHiddenOverlay');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const rateInput = document.getElementById('rateInput');
+        const rateValue = document.getElementById('rateValue');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const playIcon = document.getElementById('playIcon');
+        
+        const resultsArea = document.getElementById('resultsArea');
+        const scoreValue = document.getElementById('scoreValue');
+        const missedValue = document.getElementById('missedValue');
+        const audioSection = document.getElementById('audioSection');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const transcriptSection = document.getElementById('transcriptSection');
+        const transcriptText = document.getElementById('transcriptText');
+        const browserWarning = document.getElementById('browserWarning');
+
+        // --- INITIALIZATION ---
+
+        function init() {
+            // Render text
+            textContent.innerHTML = RAW_TEXT.split('\n').map(p => `<p class="mb-8 last:mb-0">${p}</p>`).join('');
+            
+            // Check browser support
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                browserWarning.classList.remove('hidden');
+            } else {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'en-US';
+                
+                recognition.onresult = (event) => {
+                    let finalTranscript = '';
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        if (event.results[i].isFinal) {
+                            finalTranscript += event.results[i][0].transcript + ' ';
+                        }
+                    }
+                    if (finalTranscript) {
+                        currentTranscript += finalTranscript;
+                    }
+                };
+                
+                recognition.onerror = (e) => console.error("Recognition Error:", e);
+            }
+
+            // Load Voices
+            populateVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = populateVoices;
+            }
+
+            // Icons
+            lucide.createIcons();
+            
+            updateUIState();
+        }
+
+        function populateVoices() {
+            voices = synth.getVoices();
+            // Prefer English
+            const englishVoices = voices.filter(v => v.lang.startsWith('en'));
+            const displayVoices = englishVoices.length > 0 ? englishVoices : voices;
+            
+            voiceSelect.innerHTML = displayVoices.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join('');
+            
+            if (!selectedVoice && displayVoices.length > 0) {
+                // Default to US English if available
+                const defaultVoice = displayVoices.find(v => v.lang === 'en-US') || displayVoices[0];
+                selectedVoice = defaultVoice;
+                voiceSelect.value = defaultVoice.name;
+            }
+        }
+
+        // --- LOGIC ---
+
+        async function startShadowing() {
+            // 1. UI Update
+            isShadowing = true;
+            isPaused = false;
+            updateUIState();
+            resultsArea.classList.add('hidden');
+            audioSection.classList.add('hidden');
+            
+            // If starting from scratch, clear data
+            if (lastCharIndex === 0) {
+                currentTranscript = '';
+                audioChunks = [];
+            }
+
+            // 2. Start Recording
+            try {
+                // Always get a new stream because tracks are stopped on stop
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) audioChunks.push(event.data);
+                };
+                
+                // On resume, we create a new blob, but we accumulate chunks in the global audioChunks array
+                // We handle "play back" by creating a blob from ALL accumulated chunks
+                
+                mediaRecorder.start();
+            } catch (err) {
+                alert("Microphone access is required.");
+                isShadowing = false;
+                updateUIState();
+                return;
+            }
+
+            // 3. Start Recognition
+            if (recognition) {
+                try { recognition.start(); } catch(e) { console.log("Recognition start error (likely active):", e); }
+            }
+
+            // 4. Start Synthesis (Play/Resume)
+            setTimeout(() => {
+                // Determine text to speak (full or remaining)
+                const textToSpeak = lastCharIndex > 0 ? RAW_TEXT.substring(lastCharIndex) : RAW_TEXT;
+                
+                // If text is finished/empty, don't speak, just finish
+                if (!textToSpeak.trim()) {
+                    stopShadowing();
+                    return;
+                }
+
+                const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                // Re-find voice object based on name
+                const currentVoiceName = voiceSelect.value;
+                utterance.voice = voices.find(v => v.name === currentVoiceName);
+                utterance.rate = rate;
+                
+                // Update char index as we go
+                utterance.onboundary = (event) => {
+                    if (event.name === 'word' || event.name === 'sentence') {
+                        // The charIndex in event is relative to textToSpeak
+                        // We need to add the offset (lastCharIndex) to get absolute position
+                        // BUT: We update lastCharIndex *after* stopping. 
+                        // Actually, we can just update a temporary tracking var or update global directly?
+                        // Let's rely on event.charIndex + startOffset
+                        // Note: event.charIndex resets to 0 for the new utterance
+                    }
+                };
+
+                // Tracking position is complex with resume. 
+                // Simple approach: When stopping, we approximate position?
+                // Better: Use a dedicated tracking logic. 
+                // Since onboundary gives relative index, let's store the 'start offset' of this session.
+                const sessionStartOffset = lastCharIndex;
+                
+                utterance.onboundary = (event) => {
+                    lastCharIndex = sessionStartOffset + event.charIndex;
+                };
+
+                utterance.onend = () => {
+                    // Only auto-stop if it wasn't cancelled manually (i.e. finished naturally)
+                    // We can check isShadowing. If true, it finished naturally.
+                    // But we want user to manually stop to capture trailing voice.
+                    // So we do nothing here.
+                    lastCharIndex = 0; // Finished
+                };
+                
+                synth.cancel(); // Clear queue
+                synth.speak(utterance);
+            }, 300);
+        }
+
+        function stopShadowing() {
+            isShadowing = false;
+            isPaused = true; // Mark as paused so we know we have progress
+            updateUIState();
+
+            // Stop Synthesis
+            synth.cancel(); 
+            // Note: lastCharIndex is updated by onboundary just before cancel takes effect
+
+            // Stop Recognition
+            if (recognition) recognition.stop();
+
+            // Stop Recorder
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                // Note: mediaRecorder.onstop logic isn't defined here to create URL immediately
+                // We do that in showResults
+                
+                // We need to stop the tracks to release the mic
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            }
+
+            // Calculate Score & Show Results
+            setTimeout(() => {
+                calculateScore(currentTranscript);
+                showResults();
+            }, 500);
+        }
+
+        function resetShadowing() {
+            // Force stop if running
+            if (isShadowing) {
+                synth.cancel();
+                if (recognition) recognition.stop();
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+                isShadowing = false;
+            }
+
+            // Reset Data
+            lastCharIndex = 0;
+            currentTranscript = '';
+            audioChunks = [];
+            isPaused = false;
+            
+            // UI Reset
+            resultsArea.classList.add('hidden');
+            audioSection.classList.add('hidden');
+            transcriptSection.classList.add('hidden');
+            
+            updateUIState();
+        }
+
+        function showResults() {
+            resultsArea.classList.remove('hidden');
+            transcriptText.textContent = currentTranscript;
+            transcriptSection.classList.remove('hidden');
+
+            // Generate Audio URL from ALL chunks
+            if (audioChunks.length > 0) {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                audioPlayer.src = audioUrl;
+                audioSection.classList.remove('hidden');
+            }
+        }
+
+        // Helper: Levenshtein Distance for fuzzy matching
+        function getEditDistance(a, b) {
+            if (a.length === 0) return b.length;
+            if (b.length === 0) return a.length;
+
+            const matrix = [];
+            for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j - 1] + 1, // substitution
+                            Math.min(matrix[i][j - 1] + 1, matrix[i - 1][j] + 1) // insertion/deletion
+                        );
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        function calculateScore(userText) {
+            const normalize = (text) => {
+                let s = text.toLowerCase();
+                s = s.replace(/\bok\b/g, "okay");
+                s = s.replace(/\b10\b/g, "ten");
+                s = s.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, "");
+                return s.split(/\s+/).filter(w => w.length > 0);
+            };
+
+            const originalWords = normalize(RAW_TEXT);
+            const userWords = normalize(userText);
+            
+            let matchCount = 0;
+            let userIndex = 0;
+            const lookAheadLimit = 30; 
+
+            for (let i = 0; i < originalWords.length; i++) {
+                for (let j = userIndex; j < Math.min(userWords.length, userIndex + lookAheadLimit); j++) {
+                    const targetWord = originalWords[i];
+                    const spokenWord = userWords[j];
+                    const dist = getEditDistance(spokenWord, targetWord);
+                    const len = targetWord.length;
+                    
+                    let isMatch = false;
+                    if (spokenWord === targetWord) {
+                        isMatch = true;
+                    } else {
+                        if (len >= 6 && dist <= 2) isMatch = true;
+                        else if (len >= 4 && dist <= 1) isMatch = true;
+                        else if (len === 3 && dist <= 1) {
+                            isMatch = true; 
+                        }
+                    }
+
+                    if (isMatch) {
+                        matchCount++;
+                        userIndex = j + 1;
+                        break;
+                    }
+                }
+            }
+            
+            const missed = TOTAL_WORDS - matchCount;
+            const finalMissed = missed > 0 ? missed : 0;
+            const score = ((TOTAL_WORDS - finalMissed) / TOTAL_WORDS) * 100;
+            
+            scoreValue.textContent = Math.max(0, score.toFixed(1));
+            missedValue.textContent = finalMissed;
+        }
+
+        function updateUIState() {
+            if (isShadowing) {
+                // Running State
+                startBtn.disabled = true;
+                startBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'text-white', 'border-indigo-800');
+                startBtn.classList.add('bg-slate-200', 'text-slate-400', 'border-slate-300', 'cursor-not-allowed');
+                startLabel.textContent = "RUNNING";
+                playIcon.setAttribute('data-lucide', 'loader');
+                
+                stopBtn.disabled = false;
+                stopBtn.classList.remove('bg-slate-100', 'text-slate-300', 'border-slate-200', 'cursor-not-allowed');
+                stopBtn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'text-white', 'border-rose-800', 'animate-pulse');
+
+                resetBtn.disabled = true; // Disable reset while running
+                resetBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                
+                statusText.textContent = "Running: Listening & Recording...";
+            } else {
+                // Stopped/Ready State
+                startBtn.disabled = false;
+                startBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'text-white', 'border-indigo-800');
+                startBtn.classList.remove('bg-slate-200', 'text-slate-400', 'border-slate-300', 'cursor-not-allowed');
+                
+                if (isPaused && lastCharIndex > 0) {
+                    startLabel.textContent = "RESUME";
+                    playIcon.setAttribute('data-lucide', 'play-circle');
+                    statusText.textContent = "Paused. Press RESUME to continue.";
+                } else {
+                    startLabel.textContent = "START";
+                    playIcon.setAttribute('data-lucide', 'play');
+                    statusText.textContent = "Ready to Start";
+                }
+                
+                stopBtn.disabled = true;
+                stopBtn.classList.add('bg-slate-100', 'text-slate-300', 'border-slate-200', 'cursor-not-allowed');
+                stopBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'text-white', 'border-rose-800', 'animate-pulse');
+
+                resetBtn.disabled = false;
+                resetBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            lucide.createIcons();
+        }
+
+        // --- EVENT LISTENERS ---
+
+        startBtn.addEventListener('click', startShadowing);
+        stopBtn.addEventListener('click', stopShadowing);
+        resetBtn.addEventListener('click', resetShadowing);
+
+        toggleTextBtn.addEventListener('click', () => {
+            isTextHidden = !isTextHidden;
+            if (isTextHidden) {
+                textContent.classList.add('blur-text');
+                textHiddenOverlay.classList.remove('hidden');
+                toggleTextLabel.textContent = "Show Text";
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            } else {
+                textContent.classList.remove('blur-text');
+                textHiddenOverlay.classList.add('hidden');
+                toggleTextLabel.textContent = "Hide Text";
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            }
+            lucide.createIcons();
+        });
+
+        settingsBtn.addEventListener('click', () => {
+            settingsPanel.classList.toggle('hidden');
+        });
+
+        rateInput.addEventListener('input', (e) => {
+            rate = parseFloat(e.target.value);
+            rateValue.textContent = rate;
+            // Note: Changing rate mid-speech requires restart, which is disruptive.
+            // Current logic: stops. User must press Resume.
+            if (isShadowing) stopShadowing(); 
+        });
+
+        voiceSelect.addEventListener('change', (e) => {
+            if (isShadowing) stopShadowing();
+        });
+
+        // Start
+        init();
+
+    </script>
+</body>
+</html>
